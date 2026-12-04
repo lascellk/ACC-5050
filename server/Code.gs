@@ -166,10 +166,12 @@ function recordDraw_(req) {
     const sheet = resultsSheet_();
     const last = draws_().reduce((n, d) => Math.max(n, d.num), 0);
     if (num <= last) throw new Error('Draw #' + num + ' is already recorded.');
-    const p = req.drawDate.split('-').map(Number);
+    // Midnight in the Sheet's own time zone. A Date made in the script's zone (Toronto) showed the day
+    // before in a Sheet set to Los Angeles time.
+    const date = Utilities.parseDate(req.drawDate, sheet.getParent().getSpreadsheetTimeZone(), 'yyyy-MM-dd');
     const row = sheet.getLastRow() + 1;
     sheet.getRange(row, 1, 1, RESULTS_HEADERS.length).setValues([[
-      num, new Date(p[0], p[1] - 1, p[2]), m['First Name'], m['Last Name'], m['Email'] || '', won, carry,
+      num, date, m['First Name'], m['Last Name'], m['Email'] || '', won, carry,
     ]]);
     sheet.getRange(row, 2).setNumberFormat('yyyy-mm-dd');
     sheet.getRange(row, 6, 1, 2).setNumberFormat('$#,##0.00');
