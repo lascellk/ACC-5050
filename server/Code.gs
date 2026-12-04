@@ -29,6 +29,8 @@ function doPost(e) {
     if (req.action === 'draw') return json_(Object.assign({ ok: true }, recordDraw_(req)));
     throw new Error('Unknown request.');
   } catch (err) {
+    // The run still shows "Completed" in Executions, so log the error to see why a request failed.
+    if (!err.wrongPin) console.error('Request failed: ' + err.message);
     return json_({ ok: false, error: err.message, wrongPin: !!err.wrongPin });
   }
 }
